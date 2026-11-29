@@ -15,6 +15,9 @@ SELECT
 FROM read_parquet('{input_file}')
 WHERE trip_time > 0
   AND trip_miles > 0
-  AND dropoff_datetime > pickup_datetime
+    -- Allow for the repeated 1 AM hour when New York clocks went back
+  AND (dropoff_datetime > pickup_datetime
+       OR (pickup_datetime >= TIMESTAMP '2025-11-02 01:00:00'
+           AND pickup_datetime < TIMESTAMP '2025-11-02 02:00:00'))
 GROUP BY ALL
 ORDER BY pickup_hour, zone_id, company_code
